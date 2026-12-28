@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entretien et maintenance des magasins</title>
+  <style>
+    :root { --bg:#f4f6f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --blue:#1d4ed8; --red:#dc2626; --yellow:#facc15; --amber:#d97706; --green:#15803d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:960px; margin:0 auto; padding:14px; }
+    .top { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+    .logo { width:54px; height:54px; border-radius:12px; background:var(--red); border:2px solid var(--yellow); display:grid; place-items:center; flex-shrink:0; }
+    .top h1 { margin:0; font-size:1.25rem; line-height:1.15; text-transform:uppercase; letter-spacing:.02em; }
+    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .kpi .n { font-size:1.9rem; font-weight:800; line-height:1.1; }
+    .kpi.todo .n { color:var(--red); }
+    .kpi.done .n { color:var(--green); }
+    .kpi.fin .n { color:var(--amber); }
+    .kpi .l { font-size:.82rem; font-weight:800; color:var(--muted); margin-top:6px; text-transform:uppercase; }
+    .tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+    button, select, input, textarea { font:inherit; }
+    button { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:10px 14px; font-weight:800; cursor:pointer; text-transform:uppercase; letter-spacing:.02em; }
+    button.active { border-color:var(--ink); background:#e2e8f0; }
+    button.primary { background:#1e4d6b; color:#fff; border-color:#1e4d6b; }
+    select { width:100%; margin-bottom:12px; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); font-weight:700; text-transform:uppercase; }
+    .banner-ok { background:#f0fdf4; border:2px solid var(--green); color:var(--green); border-radius:12px; padding:14px; margin-bottom:14px; font-weight:800; text-transform:uppercase; }
+    .zone { font-size:.95rem; font-weight:900; color:var(--ink); text-transform:uppercase; margin:18px 0 10px; letter-spacing:.04em; }
+    .store-card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .store-card h3 { margin:0 0 4px; font-size:1.05rem; text-transform:uppercase; }
+    .meta { font-size:.85rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .counts { font-size:.88rem; font-weight:800; margin:6px 0 8px; text-transform:uppercase; }
+    .counts .todo { color:var(--red); }
+    ul.checks { margin:0; padding-left:18px; font-size:.92rem; font-weight:700; text-transform:uppercase; }
+    ul.checks li { margin:4px 0; }
+    .detail-head { font-size:1rem; font-weight:900; text-transform:uppercase; margin:14px 0 10px; }
+    .task-card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+    .task-card h3 { margin:0 0 4px; font-size:1.02rem; text-transform:uppercase; }
+    .check-row { display:flex; align-items:center; gap:10px; margin:10px 0; font-weight:800; text-transform:uppercase; cursor:pointer; }
+    .check-row input { width:22px; height:22px; }
+    .note-preview { margin:8px 0 0; font-size:.88rem; color:#334155; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid var(--line); }
+    .note-preview img { max-width:100%; max-height:200px; border-radius:8px; display:block; margin-top:8px; }
+    dialog { border:1px solid var(--line); border-radius:14px; padding:0; max-width:480px; width:calc(100% - 24px); }
+    .dlg-h, .dlg-f { padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .dlg-f { border-top:1px solid var(--line); justify-content:flex-end; }
+    .dlg-b { padding:14px 16px; display:grid; gap:10px; }
+    .dlg-b label { display:grid; gap:6px; font-size:.88rem; font-weight:800; text-transform:uppercase; }
+    .dlg-b input, .dlg-b select, .dlg-b textarea { padding:10px; border:1px solid var(--line); border-radius:9px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 19a12 12 0 0 1 24 0v2H6v-2z" fill="#facc15"/>
+          <path d="M18 7v11"/>
+          <path d="M4 21h28"/>
+          <path d="M10.5 31.5l6.2-6.2a4.3 4.3 0 0 1 5.6-5.6l-2.4 2.4 2.2 2.2 2.4-2.4a4.3 4.3 0 0 1-5.6 5.6l-6.2 6.2-2-2z" fill="#fde047" stroke="#713f12" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <h1>Entretien et maintenance des magasins</h1>
+    </div>
+    <section class="kpis" id="kpis"></section>
+    <div class="tabs">
+      <button type="button" class="active" data-tab="controles">Contrôles</button>
+      <button type="button" data-tab="magasins">Magasins</button>
+      <button type="button" class="primary" id="btn-open-add">+ Entretien</button>
+    </div>
+    <select id="store-filter" aria-label="Choisir un magasin"></select>
+    <div class="banner-ok" id="banner"></div>
+    <div id="content"></div>
+  </div>
+
+  <dialog id="add-dialog">
+    <form method="dialog" id="add-form">
+      <div class="dlg-h"><strong>Nouvel entretien</strong><button type="button" id="btn-close-add">✕</button></div>
+      <div class="dlg-b">
+        <label>Magasin<select id="add-store" required></select></label>
+        <label>Intitulé<input id="add-title" type="text" required placeholder="Ex. Remplacement spot LED" /></label>
+        <label>Commentaire<textarea id="add-comment" rows="2"></textarea></label>
+      </div>
+      <div class="dlg-f">
+        <button type="button" id="btn-cancel-add">Annuler</button>
+        <button type="submit" class="primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="media-dialog">
+    <form method="dialog" id="media-form">
+      <div class="dlg-h"><strong>Commentaire / Photo</strong><button type="button" id="btn-close-media">✕</button></div>
+      <div class="dlg-b">
+        <div id="media-target" class="meta"></div>
+        <label>Commentaire<textarea id="media-comment" rows="3" placeholder="Observations, pièces à commander..."></textarea></label>
+        <label>Photo<input id="media-photo" type="file" accept="image/*" /></label>
+      </div>
+      <div class="dlg-f">
+        <button type="button" id="btn-cancel-media">Annuler</button>
+        <button type="submit" class="primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+    <script>
+    const STORAGE_KEY = 'broze_maintenance_v2';
+    const TASKS = [
+      'RELAMPING INTÉRIEUR (NÉONS, SPOTS, LED, BOX)',
+      'SPOTS EXTÉRIEURS',
+      'LAMPES DE SECOURS',
+      'CHASSES WC, ROBINETTERIE',
+      'ALIMENTATIONS (CAMÉRAS, LED, LEGO)',
+      'NETTOYAGE DES TOITURES, GOUTTIÈRES'
+    ];
+    const STORES = [
+      ['BONCELLES','LIÈGE'],['DISON','LIÈGE'],['ANS','LIÈGE'],['HERSTAL','LIÈGE'],['FLÉMALLE','LIÈGE'],['SOUMAGNE','LIÈGE'],
+      ['NAMUR','NAMUR'],['JAMBES','NAMUR'],['GEMBLOUX','NAMUR'],['CINEY','NAMUR'],
+      ['CHARLEROI','HAINAUT'],['MONS','HAINAUT'],['TOURNAI','HAINAUT'],['LA LOUVIÈRE','HAINAUT'],
+      ['WAVRE','BRABANT WALLON'],['WATERLOO','BRABANT WALLON'],['NIVELLES','BRABANT WALLON'],
+      ['UCCLE','BRUXELLES'],['WOLUWE','BRUXELLES'],['AUDERGHEM','BRUXELLES'],
+      ['ARLON','LUXEMBOURG'],['MARCHE','LUXEMBOURG']
+    ];
+        function defaultState() {
+      const records = {};
+      for (const [store] of STORES) {
+        TASKS.forEach((task, i) => {
+          records[`${store}__${i}`] = { done: false, unfinished: false, comment: '', photo: '' };
+        });
+      }
+      return { tab: 'controles', filter: 'ALL', records };
+    }
+    let state = (() => {
+      try {
+        const base = defaultState();
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return { ...base, ...saved, records: { ...base.records, ...(saved.records || {}) } };
+      } catch { return defaultState(); }
+    })();
+    const save = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { alert('Stockage plein : essayez une photo plus légère.'); }
+    };
+    function storeStats(store) {
+      const list = Object.entries(state.records).filter(([k]) => k.startsWith(store + '__')).map(([, v]) => v);
+      const total = list.length;
+      const done = list.filter(r => r.done).length;
+      const unfinished = list.filter(r => !r.done && r.unfinished).length;
+      const todo = total - done - unfinished;
+      return { total, done, unfinished, todo, allDone: total > 0 && done === total };
+    }
+    function render() {
+      const statsAll = STORES.map(([s]) => storeStats(s));
+      const fullDoneStores = statsAll.filter(x => x.allDone).length;
+      const targetStores = state.filter === 'ALL' ? STORES : STORES.filter(([s]) => s === state.filter);
+      const sumTodo = targetStores.reduce((a, [s]) => a + storeStats(s).todo, 0);
+      const sumDone = targetStores.reduce((a, [s]) => a + storeStats(s).done, 0);
+      const sumUnf = targetStores.reduce((a, [s]) => a + storeStats(s).unfinished, 0);
+      document.getElementById('kpis').innerHTML =
+        `<div class="kpi todo"><div class="n">${sumTodo}</div><div class="l">À faire (contrôles)</div></div>` +
+        `<div class="kpi done"><div class="n">${sumDone}</div><div class="l">Fait (contrôles)</div></div>` +
+        `<div class="kpi fin"><div class="n">${sumUnf}</div><div class="l">À finir (contrôles)</div></div>`;
+      const sel = document.getElementById('store-filter');
+      sel.innerHTML = `<option value="ALL">Choisir un magasin...</option>` +
+        STORES.map(([s]) => `<option value="${s}"${state.filter===s?' selected':''}>${s}</option>`).join('');
+      document.getElementById('add-store').innerHTML =
+        STORES.map(([s]) => `<option value="${s}">${s}</option>`).join('');
+      document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+      document.getElementById('banner').textContent =
+        `${fullDoneStores} magasin(s) sur ${STORES.length} : tous les contrôles faits`;
+      const content = document.getElementById('content');
+      if (state.filter !== 'ALL') {
+        const store = state.filter;
+        const keys = Object.keys(state.records).filter(k => k.startsWith(store + '__'));
+        const todoItems = keys.filter(k => !state.records[k].done && !state.records[k].unfinished);
+        const unfItems = keys.filter(k => !state.records[k].done && state.records[k].unfinished);
+        const doneItems = keys.filter(k => state.records[k].done);
+        const renderGroup = (title, list) => !list.length ? '' :
+          `<div class="detail-head">${title} (${list.length})</div>` + list.map(key => {
+            const [, idx] = key.split('__');
+            const label = state.customTitles?.[key] || TASKS[Number(idx)] || idx;
+            const r = state.records[key];
+            return `<div class="task-card">
+              <h3>${label} · ${store}</h3>
+              <div class="meta">Contrôle annuel</div>
+              <label class="check-row"><input type="checkbox" data-key="${key}" data-field="done"${r.done?' checked':''}/>Travail fait</label>
+              <label class="check-row"><input type="checkbox" data-key="${key}" data-field="unfinished"${r.unfinished?' checked':''}/>À finir</label>
+              <button type="button" data-media="${key}">Commentaire / Photo</button>
+              ${(r.comment || r.photo) ? `<div class="note-preview">${r.comment ? `<div>${r.comment}</div>` : ''}${r.photo ? `<img src="${r.photo}" alt="Photo contrôle"/>` : ''}</div>` : ''}
+            </div>`;
+          }).join('');
+        content.innerHTML = renderGroup('À faire', todoItems) + renderGroup('À finir', unfItems) + renderGroup('Fait', doneItems);
+        content.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.onchange = () => {
+            const r = state.records[cb.dataset.key];
+            if (cb.dataset.field === 'done') { r.done = cb.checked; if (cb.checked) r.unfinished = false; }
+            else { r.unfinished = cb.checked; if (cb.checked) r.done = false; }
+            save(); render();
+          };
+        });
+        content.querySelectorAll('button[data-media]').forEach(btn => {
+          btn.onclick = () => openMediaDialog(btn.dataset.media);
+        });
+        return;
+      }
+      if (state.tab === 'controles') {
+        const zones = [...new Set(STORES.map(s => s[1]))];
+        content.innerHTML = zones.map(z => `<div class="zone">${z}</div>` +
+          STORES.filter(s => s[1] === z).map(([store]) => {
+            const st = storeStats(store);
+            const keys = Object.keys(state.records).filter(k => k.startsWith(store + '__'));
+            return `<div class="store-card">
+              <div>
+                <h3>${store}</h3>
+                <div class="meta">${st.total} contrôle(s)</div>
+                <div class="counts"><span class="todo">${st.todo} à faire</span> ${st.done} fait ${st.unfinished} à finir</div>
+                <ul class="checks">${keys.map(k => `<li>${state.customTitles?.[k] || TASKS[Number(k.split('__')[1])] || k}</li>`).join('')}</ul>
+              </div>
+              <button type="button" data-open-store="${store}">Voir</button>
+            </div>`;
+          }).join('')
+        ).join('');
+        content.querySelectorAll('button[data-open-store]').forEach(btn => {
+          btn.onclick = () => { state.filter = btn.dataset.open-store; save(); render(); };
+        });
+      } else {
+        content.innerHTML = STORES.map(([store, zone]) => {
+          const st = storeStats(store);
+          return `<div class="store-card"><div><h3>${store}</h3><div class="meta">${zone} · ${st.done}/${st.total} faits</div></div><button type="button" data-open-store="${store}">Voir</button></div>`;
+        }).join('');
+        content.querySelectorAll('button[data-open-store]').forEach(btn => {
+          btn.onclick = () => { state.filter = btn.dataset.open-store; save(); render(); };
+        });
+      }
+    }
+    let activeMediaKey = null;
+    const mediaDlg = document.getElementById('media-dialog');
+    function openMediaDialog(key) {
+      activeMediaKey = key;
+      const r = state.records[key];
+      const label = state.customTitles?.[key] || TASKS[Number(key.split('__')[1])] || key;
+      document.getElementById('media-target').textContent = `${key.split('__')[0]} — ${label}`;
+      document.getElementById('media-comment').value = r.comment || '';
+      document.getElementById('media-photo').value = '';
+      mediaDlg.showModal();
+    }
+    document.getElementById('btn-close-media').onclick = () => mediaDlg.close();
+    document.getElementById('btn-cancel-media').onclick = () => mediaDlg.close();
+    document.getElementById('media-form').onsubmit = e => {
+      e.preventDefault();
+      if (!activeMediaKey) return;
+      const comment = document.getElementById('media-comment').value.trim();
+      const file = document.getElementById('media-photo').files[0];
+      const commit = photo => {
+        state.records[activeMediaKey].comment = comment;
+        if (photo) state.records[activeMediaKey].photo = photo;
+        save(); mediaDlg.close(); render();
+      };
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => commit(reader.result);
+        reader.readAsDataURL(file);
+      } else commit('');
+    };
+    document.querySelectorAll('.tabs button[data-tab]').forEach(b => {
+      b.onclick = () => { state.tab = b.dataset.tab; state.filter = 'ALL'; save(); render(); };
+    });
+    document.getElementById('store-filter').onchange = e => { state.filter = e.target.value; save(); render(); };
+    const addDlg = document.getElementById('add-dialog');
+    document.getElementById('btn-open-add').onclick = () => addDlg.showModal();
+    document.getElementById('btn-close-add').onclick = () => addDlg.close();
+    document.getElementById('btn-cancel-add').onclick = () => addDlg.close();
+    document.getElementById('add-form').onsubmit = e => {
+      e.preventDefault();
+      const store = document.getElementById('add-store').value;
+      const title = document.getElementById('add-title').value.trim().toUpperCase();
+      const comment = document.getElementById('add-comment').value.trim();
+      const key = `${store}__c${Date.now()}`;
+      state.customTitles = state.customTitles || {};
+      state.customTitles[key] = title;
+      state.records[key] = { done: false, unfinished: false, comment, photo: '' };
+      save(); addDlg.close(); e.target.reset(); render();
+    };
+    render();
+  </script>
+</body>
+</html>
